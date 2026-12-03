@@ -13,11 +13,15 @@ version = rawModVersion.replaceAll(/-r\d+$/, '')
 group = project.maven_group
 
 repositories {
+    flatDir { dirs 'compile-libs' }
     mavenCentral()
     maven { url = "https://maven.terraformersmc.com/releases/" }
 }
 
 dependencies {
+    // 阿秋模组核心（arqiucore）：更新提醒等通用功能。整个嵌进本模组的 jar（Jar-in-Jar），玩家无需另装；
+    // 几个模组都带着时 Fabric 只加载最新的一份。jar 放在 compile-libs\ 里。
+    include(implementation('io.github.lwarqiu1shz:arqiucore:1.0.0+26.3Fabric'))
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"

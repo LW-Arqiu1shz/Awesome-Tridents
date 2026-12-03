@@ -16,9 +16,7 @@
     "RecipeCacheMixin",
     "RecipeManagerMixin"
   ],
-  "client": [
-    "client.ModListSearchMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }

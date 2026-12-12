@@ -36,12 +36,15 @@ public abstract class ThrownTridentMixin {
         }
     }
 
-    /** 原版排斥投掷者拾取（等召回）；召回已移除，这里让投掷者也能触碰清理弹射物。 */
+    /**
+     * 原版只有投掷者本人（或没有主人的三叉戟）才能触碰它。投掷不消耗本体后，地上的三叉戟只是影子，
+     * 这里让所有玩家都能触碰：碰到后直接消失、什么都不给（见 tryPickup），免得扔得满地都是。
+     */
     @WrapOperation(method = "playerTouch",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/arrow/ThrownTrident;ownedBy(Lnet/minecraft/world/entity/Entity;)Z"))
     private boolean awesomeTridents$ownerMayTouch(ThrownTrident projectile, Entity player, Operation<Boolean> original) {
-        return !TridentConfig.isEnabled(TridentConfig.Option.THROWING_AND_LOYALTY)
-                && original.call(projectile, player);
+        return TridentConfig.isEnabled(TridentConfig.Option.THROWING_AND_LOYALTY)
+                || original.call(projectile, player);
     }
 
     /** 拾取不给物品：AbstractArrow.playerTouch 里 tryPickup 返回 true 后会 discard 弹射物。 */

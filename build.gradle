@@ -2,14 +2,13 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-// mod_version 末尾的 -rN 是构建平台每轮自动追加的轮次计数（每次编译都会盖回 gradle.properties）。
-// 本轮要求：这个轮次标记只出现在 jar 文件名末尾，不进入模组元数据。
-// 因此 project.version 保持纯净版本（fabric.mod.json 里的 ${version} 用它），
-// 只在 Jar 打包任务上单独覆盖 archiveVersion，让产物文件名带上 -rN。
-def rawModVersion = project.mod_version.toString()
-def roundMatcher = (rawModVersion =~ /-r\d+$/)
-def roundTag = roundMatcher.find() ? roundMatcher.group() : ''
-version = rawModVersion.replaceAll(/-r\d+$/, '')
+version = project.mod_version
+def rounds = new Properties()
+def roundFile = file('round.properties')
+if (roundFile.exists()) {
+    roundFile.withInputStream { rounds.load(it) }
+}
+def roundTag = rounds.mod_round ? '-r' + rounds.mod_round : ''
 group = project.maven_group
 
 repositories {
@@ -21,7 +20,7 @@ repositories {
 dependencies {
     // 阿秋模组核心（arqiucore）：更新提醒等通用功能。整个嵌进本模组的 jar（Jar-in-Jar），玩家无需另装；
     // 几个模组都带着时 Fabric 只加载最新的一份。jar 放在 compile-libs\ 里。
-    include(implementation('io.github.lwarqiu1shz:arqiucore:1.1.0+26.3Fabric'))
+    include(implementation('io.github.lwarqiu1shz:arqiucore:1.1.1+26.4.1Fabric'))
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"

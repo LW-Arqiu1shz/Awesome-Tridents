@@ -187,10 +187,10 @@ public final class AwesomeTridentsConfigScreen extends Screen {
      * Can only blur once per frame}。所以这里只叠一层半透明黑底再画文字，观感与暗化背景一致。
      */
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, this.width, this.height, 0x44000000);
         graphics.centeredText(this.font, this.title, this.width / 2, 13, 0xFFFFFFFF);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
 
         if (this.emptyResult) {
             graphics.centeredText(this.font, Component.translatable("config.awesome_tridents.search_empty"),
@@ -247,7 +247,9 @@ public final class AwesomeTridentsConfigScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovering, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovering) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             int left = this.getContentX();
             int top = this.getContentY();
             int middle = this.getContentYMiddle();
@@ -265,7 +267,7 @@ public final class AwesomeTridentsConfigScreen extends Screen {
 
             int toggleX = this.getContentRight() - TOGGLE_WIDTH;
             this.toggle.setPosition(toggleX, middle - ROW_HEIGHT / 2);
-            this.toggle.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.toggle.extractRenderState(graphics);
 
             // 标签区域也可悬停显示完整说明，不必把鼠标精准移到右侧开关上。
             if (hovering && mouseX >= left && mouseX < toggleX - 6) {

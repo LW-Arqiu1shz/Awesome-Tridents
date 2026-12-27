@@ -25,3 +25,7 @@ build.log
 
 # Compile-time jars (Arqiu Core etc.), committed so the branch builds from a clean clone
 !compile-libs/*.jar
+
+round.properties
+*.log
+compile-libs/arqiucore-1.1.0+26.4.1NeoForge.jar

@@ -114,8 +114,7 @@ public abstract class RiptideSpinMixin implements RiptidePathAccess {
         }
 
         if (snapped) {
-            player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
-            player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), recoil));
+            TridentRules.syncSpinMovement(player);
         } else {
             player.connection.send(new ClientboundSetEntityMotionPacket(player.getId(), Vec3.ZERO));
         }

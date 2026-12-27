@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -385,5 +386,12 @@ public final class TridentRules {
         // 手/上半身一圈蓝光
         level.sendParticles(glow, x, y + 1.1, z, 18, 0.35, 0.45, 0.35, 0.015);
         level.sendParticles(glow, x, y + 1.6, z, 8, 0.25, 0.2, 0.25, 0.01);
+    }
+
+    // 传送时直接携带本次冲刺速度，避免使用上次收到的客户端速度。
+    public static void syncSpinMovement(ServerPlayer player) {
+        PositionMoveRotation movement = new PositionMoveRotation(player.position(), player.getDeltaMovement(),
+                player.getYRot(), player.getXRot());
+        player.connection.teleport(movement, java.util.Set.of());
     }
 }

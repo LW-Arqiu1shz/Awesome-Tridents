@@ -1,12 +1,16 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.151'
 }
 
-// mod_version 末尾的 -rN 是每轮构建的轮次标记：只出现在 jar 文件名末尾，不进入模组元数据。
-// jar 文件名 = ${archivesName}-${version}.jar，version 保留 -rN；
-// neoforge.mods.toml 里报告的版本号则用剥掉标记的 reportedVersion。
-version = mod_version
+version = project.mod_version
+def rounds = new Properties()
+def roundFile = file('round.properties')
+if (roundFile.exists()) {
+    roundFile.withInputStream { rounds.load(it) }
+}
+def roundTag = rounds.mod_round ? '-r' + rounds.mod_round : ''
+if (roundTag) { tasks.withType(Jar).configureEach { archiveVersion = project.version.toString() + roundTag } }
 group = mod_group_id
 base { archivesName = mod_id }
 java {
@@ -32,7 +36,7 @@ dependencies {
     // 阿秋模组核心（arqiucore）：更新提醒、模组列表双语名称等通用功能。整个嵌进本模组的 jar（Jar-in-Jar），玩家无需另装；
     // 几个模组都带着时 NeoForge 只加载最新的一份。jar 放在 compile-libs\ 里。
     jarJar(implementation('io.github.lwarqiu1shz:arqiucore')) {
-        version { strictly '[1.0.0,2.0.0)'; prefer '1.1.0+26.3NeoForge' }
+        version { strictly '[1.1.1,2.0.0)'; prefer '1.1.1+26.4.1NeoForge' }
     }
     // NeoForge 运行时自带 Sponge Mixin 与 MixinExtras，这里只需编译期可见。
     compileOnly 'net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7'
@@ -41,7 +45,7 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
-def reportedVersion = mod_version.toString().replaceAll(/-r\d+$/, '')
+def reportedVersion = project.mod_version
 processResources {
     def props = [minecraft_version_range: minecraft_version_range, neo_version_range: neo_version_range,
                  loader_version_range: loader_version_range, mod_version: reportedVersion]

@@ -7,7 +7,7 @@
 - 配置界面只在客户端加载（`client/AwesomeTridentsClient`，`@Mod(dist = Dist.CLIENT)`）；专用服务器不加载任何界面类。
 - 选项 1（三叉戟可合成）关闭后：合成表结果槽与配方书一键摆放都会被拦下，无法取出三叉戟。配方书里的配方图标由客户端本地解锁状态决定，可能仍显示，但点它不会出货。
 
-此源码包对应 `1.2.0+26.3NeoForge`（由 26.3Fabric 的 1.2.0-r18 同步移植）。
+此源码包对应 `1.2.2+26.4.1NeoForge`。
 
 ## 1.2.0 配方拦截类加载修复
 
@@ -40,5 +40,5 @@
 
 ## 产物命名
 
-- `gradle.properties` 里 `mod_version` 末尾的 `-rN` 是构建平台每轮追加的轮次标记，只出现在 jar 文件名末尾（`awesome_tridents-1.2.0+26.3NeoForge-rN.jar`）；`neoforge.mods.toml` 中的 `version` 仍是剥掉标记的纯净版本 `1.2.0+26.3NeoForge`。
+- 本地可在 `round.properties` 中设置 `mod_round`，仅影响构建文件名。
 

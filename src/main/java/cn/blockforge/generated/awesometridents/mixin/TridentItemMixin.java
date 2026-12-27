@@ -4,19 +4,16 @@ import cn.blockforge.generated.awesometridents.RiptidePathAccess;
 import cn.blockforge.generated.awesometridents.TridentConfig;
 import cn.blockforge.generated.awesometridents.TridentRules;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -24,7 +21,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Collections;
 
 /**
  * 三叉戟物品改造：
@@ -102,35 +98,15 @@ public abstract class TridentItemMixin {
         }
     }
 
-    /**
-     * 仅服务端安装的激流位移修复。
-     *
-     * <p>26.3 的激流位移是客户端本地预测的：原版 {@code releaseUsing} 的激流分支
-     * （push 速度、进入旋转、贴地时上跳 1.2 格）两端各跑一份，但方法开头有一道
-     * {@code isInWaterOrRain} 闸门——激流三叉戟不在水里/雨中就直接 return。
-     * 于是仅服务端安装、玩家带水桶在陆地发动激流时：服务端被本模组的 Redirect 放行
-     * 并算好了速度起跳，而原版客户端闸门不过、什么都没做；玩家速度又从来由客户端自己算
-     * （原版不会主动给控制端补发速度），于是"只转不走"。</p>
-     *
-     * <p>修复：服务端激流分支结算完成（return true）时，若玩家<b>实际</b>不在水/雨中
-     * （即靠带桶放行，原版客户端必然没有本地预测），把服务端当前的位置与激流速度用
-     * 传送包（26.3 的 PositionMoveRotation 自带 deltaMovement）加运动包补给控制端。
-     * 客户端拿到速度后，配合已同步的旋转标志位，即可跑出与原版一致的激流位移。</p>
-     */
-    @Inject(method = "releaseUsing", at = @At("RETURN"))
+    // 只在激流分支起跳完成后同步。单人房主已在本地执行同一次 push。
+    @Inject(method = "releaseUsing", at = @At(value = "INVOKE", ordinal = 1,
+            target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;)V"))
     private void awesomeTridents$syncRiptideMotion(ItemStack stack, Level level, LivingEntity user, int timeLeft,
                                                    CallbackInfoReturnable<Boolean> cir) {
-        if (!TridentConfig.isEnabled(TridentConfig.Option.RIPTIDE)
-                || !TridentConfig.isEnabled(TridentConfig.Option.RIPTIDE_BUCKET_SELF)
-                || !cir.getReturnValueZ() || !(user instanceof ServerPlayer serverPlayer)) {
-            return;
+        if (user instanceof ServerPlayer player && !player.isInWaterOrRain()
+                && TridentConfig.isEnabled(TridentConfig.Option.RIPTIDE_BUCKET_SELF)
+                && !player.level().getServer().isSingleplayerOwner(player.nameAndId())) {
+            TridentRules.syncSpinMovement(player);
         }
-        // 只有激流分支成功发动才会走到这里；真在水里/雨中的话原版客户端自己预测过了，不插手
-        if (!serverPlayer.isAutoSpinAttack() || serverPlayer.isInWaterOrRain()) {
-            return;
-        }
-        Vec3 riptideVelocity = serverPlayer.getDeltaMovement();
-        serverPlayer.connection.teleport(PositionMoveRotation.of(serverPlayer), Collections.emptySet());
-        serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer.getId(), riptideVelocity));
     }
 }

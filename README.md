@@ -1,6 +1,6 @@
 # 三叉戟强无敌 · Awesome Tridents
 
-> 本分支 / This branch: **26.3NeoForge**
+> 本分支 / This branch: **26.4.1NeoForge**
 
 [中文](#中文) · [English](#english)
 
@@ -37,7 +37,9 @@
 | [`26.2Fabric`](../../tree/26.2Fabric) | 26.2 | Fabric（Mod Menu 20.x 可选） |
 | [`26.2NeoForge`](../../tree/26.2NeoForge) | 26.2 | NeoForge 26.2.0.95 |
 | [`26.3Fabric`](../../tree/26.3Fabric) | 26.3 | Fabric（Mod Menu 21.x 可选） |
+| [`26.4.1Fabric`](../../tree/26.4.1Fabric) | 26.4.1 | Fabric（Mod Menu 22.x 可选） |
 | [`26.3NeoForge`](../../tree/26.3NeoForge) | 26.3 | NeoForge 26.3.0.101 |
+| [`26.4.1NeoForge`](../../tree/26.4.1NeoForge) | 26.4.1 | NeoForge 26.4.1.5-beta |
 
 每个版本是仓库里的一个**分支**（`26.3Fabric` 是默认分支，也是主要开发版本），分支根目录就是 Gradle 工程，`CONFIGURATION.md` 里有详细的配置说明，`CHANGELOG.md` 里是更新记录。
 
@@ -86,7 +88,9 @@ This is a server-side gameplay mod: on a dedicated server it only needs to be in
 | [`26.2Fabric`](../../tree/26.2Fabric) | 26.2 | Fabric (Mod Menu 20.x optional) |
 | [`26.2NeoForge`](../../tree/26.2NeoForge) | 26.2 | NeoForge 26.2.0.95 |
 | [`26.3Fabric`](../../tree/26.3Fabric) | 26.3 | Fabric (Mod Menu 21.x optional) |
+| [`26.4.1Fabric`](../../tree/26.4.1Fabric) | 26.4.1 | Fabric (Mod Menu 22.x optional) |
 | [`26.3NeoForge`](../../tree/26.3NeoForge) | 26.3 | NeoForge 26.3.0.101 |
+| [`26.4.1NeoForge`](../../tree/26.4.1NeoForge) | 26.4.1 | NeoForge 26.4.1.5-beta |
 
 Each version lives on its own **branch** (`26.3Fabric` is the default branch and the main development version); the branch root is the Gradle project, `CONFIGURATION.md` has the detailed config notes (in Chinese) and `CHANGELOG.md` the changelog.
 
